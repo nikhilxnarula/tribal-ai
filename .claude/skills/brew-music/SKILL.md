@@ -31,4 +31,6 @@ Prints the path of the WAV file. On CPU it is slow: a 60 s track takes a few min
 
 Keep this section up to date with what the user likes.
 
-- Style: calm soft music with soft piano and strings
+- Style under narration: soft meditative Indian devotional ambient, tanpura drone and warm low pad, very sparse, slow, no percussion, no melody that competes with speech
+- The channel's top two shorts have almost no music, and the rest carry a quiet low drone. Mix it about 20 dB under the narration, and fade it out under the closing CTA.
+- Bhajan beds (when asked): gentle Jain devotional, harmonium, bansuri flute, soft tabla, about 76 to 80 BPM, peaceful

@@ -37,4 +37,7 @@ Save the script file as UTF-8. Keep each file to a few sentences and generate lo
 
 Keep this section up to date with what the user likes; pass the voice as `--description`.
 
-- Voice: A female speaker delivers a calm, clear and lovely Hindi narration at a moderate pace with very clean audio.
+- Voice: Rohit speaks with a deep, warm and confident Hindi storytelling voice, like a documentary narrator, at a moderate pace, slightly expressive, with very clear, close-sounding audio and no background noise.
+- The channel uses the same deep male narrator in every narrated short (pitch about 100 to 119 Hz, about 145 words a minute). Use the same voice description every time so videos sound alike.
+- Leave a short pause between sentences; the channel's narration has clean silence between lines.
+- Bhajans have a female singer. This model speaks and does not sing, so tell the user when a video needs a sung bhajan.
