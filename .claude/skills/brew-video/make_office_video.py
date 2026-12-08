@@ -1,8 +1,9 @@
 """Sample black-and-white cartoon: a boy goes to the office and sits next to his colleague.
 
 Pillow draws each frame, ffmpeg (from the imageio-ffmpeg package) encodes the MP4.
-Run: python make_office_video.py
+Run: python make_office_video.py --out <video.mp4>
 """
+import argparse
 import math
 import subprocess
 from pathlib import Path
@@ -12,7 +13,6 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS, SS = 1280, 720, 24, 2  # SS = supersampling for smooth edges
 DURATION = 12.0
-OUT = Path(__file__).parent / "output" / "office_sample.mp4"
 
 INK, WHITE, LIGHT, MID, DARK = 20, 255, 225, 165, 85
 FLOOR_Y = 600
@@ -205,16 +205,19 @@ def render(t):
 
 
 def main():
-    OUT.parent.mkdir(exist_ok=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--out", type=Path, required=True, help="MP4 to write, e.g. <project>/videos/<slug>/video.mp4")
+    args = parser.parse_args()
+    args.out.parent.mkdir(parents=True, exist_ok=True)
     cmd = [imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error",
            "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(OUT)]
+           "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(args.out)]
     with subprocess.Popen(cmd, stdin=subprocess.PIPE) as proc:
         for i in range(int(DURATION * FPS)):
             proc.stdin.write(render(i / FPS).tobytes())
     if proc.returncode:
         raise SystemExit(f"ffmpeg failed with code {proc.returncode}")
-    print(f"Saved {OUT}")
+    print(f"Saved {args.out}")
 
 
 if __name__ == "__main__":

@@ -1,9 +1,7 @@
 ---
 name: onboard-user
-description: Use this skill to populate user preference in brew skills
+description: Use this skill to populate user preferences in the brew skills
 disable-model-invocation: true
 ---
 
-Take the the user yt channel name and their preference, explore channel using tools and update brew-audio, brew-video and brew-music and orchestrator-leader skill.
-
-
+Take the user's YouTube channel name and preferences, explore the channel using tools, and update the `## Preferences` section of `brew-audio`, `brew-video`, `brew-music` and `orchestrator-leader`.

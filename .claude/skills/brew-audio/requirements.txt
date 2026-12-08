@@ -1,5 +1,0 @@
-torch
-soundfile
-git+https://github.com/huggingface/parler-tts.git
-protobuf
-sentencepiece

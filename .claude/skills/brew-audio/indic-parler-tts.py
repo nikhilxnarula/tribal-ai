@@ -1,6 +1,17 @@
+"""Narrate a UTF-8 text file with Indic Parler-TTS."""
+import argparse
+from pathlib import Path
+
 import torch, soundfile as sf
 from parler_tts import ParlerTTSForConditionalGeneration
 from transformers import AutoTokenizer
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--text-file", type=Path, required=True, help="script to narrate, UTF-8")
+parser.add_argument("--description", required=True, help="how the voice should sound")
+parser.add_argument("--out", type=Path, required=True, help="where to save the wav, e.g. <project>/videos/<slug>/narration.wav")
+args = parser.parse_args()
+prompt = args.text_file.read_text(encoding="utf-8-sig").strip()
 
 device = "cuda:0" if torch.cuda.is_available() else "cpu"
 name = "ai4bharat/indic-parler-tts"
@@ -14,10 +25,7 @@ model = ParlerTTSForConditionalGeneration.from_pretrained(
 tok = AutoTokenizer.from_pretrained(name)
 desc_tok = AutoTokenizer.from_pretrained(model.config.text_encoder._name_or_path)
 
-prompt = "ज़िंदगी की असली ख़ूबसूरती अक्सर छोटे-छोटे पलों में छिपी होती है। सुबह की पहली किरण जब खिड़की से झाँकती है, चाय की प्याली से उठती भाप में घुली हल्की-सी ख़ुशबू, किसी अपने की बेवजह आई एक मुस्कान"
-description = "A female speaker delivers a calm, clear, lovely Hindi narration at a moderate pace with very clean audio."
-
-d = desc_tok(description, return_tensors="pt").to(device)
+d = desc_tok(args.description, return_tensors="pt").to(device)
 p = tok(prompt, return_tensors="pt").to(device)
 
 with torch.inference_mode():
@@ -28,5 +36,6 @@ with torch.inference_mode():
 
 # soundfile needs float32 numpy; the model output may be bfloat16/float16.
 audio = out.float().cpu().numpy().squeeze()
-sf.write("out.wav", audio, model.config.sampling_rate)
-print("saved out.wav @", model.config.sampling_rate, "Hz")
+args.out.parent.mkdir(parents=True, exist_ok=True)
+sf.write(args.out, audio, model.config.sampling_rate)
+print("saved", args.out, "@", model.config.sampling_rate, "Hz")

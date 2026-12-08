@@ -1,8 +1,34 @@
 ---
 name: brew-music
-description: Use this skill to create music/bgm for videos, run the the script with desire caption
+description: Use this skill to create background music for videos from a caption
 ---
 
-Do setup of ace-step-1.5 if ain't done on user cloning this repo. 
+Uses [ACE-Step 1.5](https://github.com/ACE-Step/ACE-Step-1.5).
 
-Save user preferences on the way.
+## Setup (once)
+
+From this directory:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"  # skip if uv is installed
+git clone https://github.com/ACE-Step/ACE-Step-1.5.git
+uv sync --project ACE-Step-1.5
+```
+
+Models download into `ACE-Step-1.5/checkpoints` on first run.
+
+## Generate
+
+```powershell
+uv run --project ACE-Step-1.5 python ace-step-1o5.py "<caption>" --duration <seconds> --out-dir <dir>
+```
+
+`--out-dir` is required. Pass an absolute path in the project's `videos/<slug>/` folder, e.g. `d:\tribal-ai\videos\<slug>`.
+
+Prints the path of the WAV file. On CPU it is slow: a 60 s track takes a few minutes.
+
+## Preferences
+
+Keep this section up to date with what the user likes.
+
+- Style: calm soft music with soft piano and strings
