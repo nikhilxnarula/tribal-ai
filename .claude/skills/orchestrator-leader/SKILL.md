@@ -3,9 +3,14 @@ name: orchestrator-leader
 description: Use this skill to make videos with audio, music and captions
 ---
 
-Use one directory per video, `d:\tribal-ai\videos\<slug>\`, at the project root, for every file. Pass absolute paths to the brew scripts. Never write output into a skill folder.
+Use one directory per video, `d:\tribal-ai\videos\<slug>\`, at the project root. Pass absolute paths to the brew scripts. Never write output into a skill folder.
 
-For narration, pass `--out d:\tribal-ai\videos\<slug>\narration.wav`.
+Keep only the deliverables at the top of the folder:
+
+- `final.mp4`: the final cut (one per language when there are several, e.g. `final_te.mp4`)
+- `info.md`: title, description, length and script
+
+Put every other file in `d:\tribal-ai\videos\<slug>\work\`: the video-only render, narration, music, captions, scripts, text parts, logs and stills. For example, pass `--out d:\tribal-ai\videos\<slug>\work\narration.wav` for narration and `--out-dir d:\tribal-ai\videos\<slug>\work` for music.
 
 From the user's material and preferences, produce:
 
