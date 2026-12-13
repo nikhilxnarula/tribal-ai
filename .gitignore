@@ -4,3 +4,4 @@ __pycache__/
 output/
 videos/
 ACE-Step-1.5/
+.venv-asr/
