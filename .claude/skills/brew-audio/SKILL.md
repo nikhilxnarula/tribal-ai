@@ -113,4 +113,13 @@ The single-file `indic-parler-tts.py` still works for a quick one-off line:
 Keep this section up to date with what the user likes; pass the voice as `--description` (and keep the default in
 `scripts/narrate.py` in step).
 
-- Voice: A female speaker delivers a calm, clear and lovely Hindi narration at a moderate pace with very clean audio.
+- Current brand: Infer (infer.so), English B2B pitch videos (`orchestrator-leader/channel.md`). The voice below is a
+  proposed default, not measured from an existing channel; adjust it after the user hears the first video.
+- Voice: A female speaker delivers a confident, clear and warm English product narration at a steady, moderate pace, professional and friendly, with very clean audio.
+- The model supports English, so no new model is needed. Run `verify_narration.py --language en ...`.
+  `new_video.py` only converts digits to words for Devanagari scripts, so for English write numbers as words in the
+  `tts` text ("twenty-seven percent") yourself and keep the digits on screen.
+- Pace: about 140 words a minute, so a 30 s pitch is about 62 to 68 spoken words including pauses. Short pauses between lines.
+- Pick one named speaker on the first video and keep it, so every Infer video sounds alike.
+- Say product names as the site does: "Infer", "AgencyZoom", "Applied Epic", "SOC 2 Type II", "ISO 27001", "FNOL" (say
+  "first notice of loss"). Respell with a `tts` value if a take slurs one.

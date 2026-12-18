@@ -136,3 +136,25 @@ changes, the music choice and anything you could not check.
 ## Preferences
 
 Keep this section up to date with what the user likes. Save tool-specific preferences in that brew skill instead.
+
+The brand is Infer (infer.so), an AI-agents company for insurance agencies and carriers, not a YouTube channel: it has
+no uploads to measure, so the look and sound are proposed defaults taken from its website. `channel.md` beside this
+file has the product, the proof points that may be used, the palette, the audience and the pitch pattern; read it
+before planning a video.
+
+- Goal: a 30 s business pitch video, not a Short. Deliver `final.mp4` plus `info.md` as usual. The user is not on a
+  YouTube schedule, so skip Shorts tags and hashtags.
+- Format: 16:9, 1920x1080, 30 fps, 28 to 32 s, English. A 9:16 cut only on request.
+- Script: about 62 to 68 spoken words (the voice reads about 140 words a minute). Follow the pitch pattern in
+  `channel.md`: concrete pain hook, "work doesn't end when the call does" turn, what Infer does (Engage, Execute,
+  Return), one proof point, close on "See it work".
+- Claims: use only what `channel.md` lists (SOC 2 Type II, ISO 27001, SG Benefit Providers' 27% lower fronter cost and
+  25% reclaimed retention-specialist time, "Fortune 100 and Top 100 Brokers"). Never invent a number, customer or quote.
+  Ask before using a customer logo or a figure that is not in the table. Describe results as the customer's, not as a guarantee.
+- Tone: direct, operational, plain. No "revolutionary", "game-changing" or "unlock".
+- CTA: "See it work" and infer.so; no "subscribe" or "comment below".
+- Title and description: plain, for the page that hosts the video (site, LinkedIn, email). No emoji or hashtag stacks.
+  Put the audience (agencies and carriers) in the first line.
+- Captions: none burned in; keep `captions.srt` for upload. LinkedIn plays muted, so say this to the user, who may want burned-in captions.
+- Mix: narration clear on top; music about 20 LU under (see `brew-music`).
+- Script review: show the user the script and the shot list before the slow steps (voice model, music, render) start.

@@ -62,4 +62,11 @@ stays clear of speech, fades it in, and fades it out from the closing line. Leav
 
 Keep this section up to date with what the user likes.
 
-- Style: calm soft music with soft piano and strings
+- Current brand: Infer (infer.so), a 30 s English B2B pitch (`orchestrator-leader/channel.md`). Proposed defaults, not
+  measured from an existing channel.
+- Style under narration: modern, minimal, light and optimistic; soft piano or a gentle pulse with warm synth pad; 90 to
+  105 BPM; no vocals; no busy percussion competing with speech. Calm, confident, trustworthy, not hype or "AI sci-fi".
+- Shape: quiet under the voice, a small lift under the closing line, a clean end on the last frame. Mix about 20 LU
+  under the voice as `mix.py` does.
+- A 30 s pitch needs only one 30 to 40 s take: generate 60 s, run `check_music.py`, and use the part without a
+  pulse jump. No `tanpura_drone.py` (that is for the Jain channel); no music is acceptable if every take fails the check.

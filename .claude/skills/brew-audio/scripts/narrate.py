@@ -24,7 +24,7 @@ from parler_tts import ParlerTTSForConditionalGeneration
 from transformers import AutoTokenizer
 
 # Keep in step with the voice in SKILL.md Preferences; --description overrides it for one run.
-VOICE = "A female speaker delivers a calm, clear and lovely Hindi narration at a moderate pace with very clean audio."
+VOICE = "A female speaker delivers a confident, clear and warm English product narration at a steady, moderate pace, professional and friendly, with very clean audio."
 
 
 def est_seconds(text):

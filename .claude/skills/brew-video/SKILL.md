@@ -84,4 +84,20 @@ Each worker needs about 0.6 GB; use `--workers 2` when memory is short.
 
 Keep this section up to date with what the user likes.
 
-- Frame: 9:16 vertical, 1080x1920, 30 fps, unless the user asks otherwise.
+- Current brand: Infer (infer.so), a 30 s English B2B pitch (`orchestrator-leader/channel.md` has the palette and
+  story). These are proposed defaults taken from the site, not measured from uploaded videos.
+- Frame: 16:9, 1920x1080, 30 fps, for the website, LinkedIn and sales emails. Pass `size=(1920, 1080)` to `build`.
+  `render_video.py` reads the size from the plan, but check the first stills: `gfx.W, gfx.H` still default to
+  1080x1920, and the safe-area numbers under Banners are for Shorts, not for this frame. A 9:16 cut is a later
+  extra, only when the user asks.
+- Look: light, calm and editorial, drawn in code with no photographs. Background `#fdfbf9`, ink `#2b1e28`, panel
+  `#34252f`, accent peach `#ffb597`, deep teal `#0b2b2e`. Set them through `theme=` (the default plate is maroon and
+  gold, for the Jain channel; override every key you use). Headlines in Source Serif 4, body in Instrument Sans, system
+  labels in DM Mono (OFL; download them into `assets/fonts/` with their licences, the repo has only Laila and Yatra One).
+- Pictures: drawn product UI, not stock footage: a call transcript panel with a timer, a record card that fills in,
+  a checklist that ticks itself off, system chips (AgencyZoom, Applied Epic, PolicyCenter, BillingCenter, "No API ·
+  working the screen"). The three-step story is Engage, Execute, Return.
+- Pacing: a 30 s pitch is 6 to 8 shots, one every 3 to 5 s, confident camera moves, hard cuts or quick wipes.
+- Text: headline banners and one proof-point card, never running captions on the pitch. English, sentence case, no
+  emoji. Last frame: "See it work" with infer.so.
+- Do not put the Infer logo or a customer logo on screen until the user has confirmed they may be used.
