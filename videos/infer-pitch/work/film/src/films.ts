@@ -13,9 +13,8 @@ import { ReelDesigns, reelDesignsDuration } from './films/library/ReelDesigns';
 
 export const FILMS: Record<string, { component: React.FC; duration: number; fps: number; width?: number; height?: number }> = {
   // a vertical film: add width: 1080, height: 1920 (and lay the film out for that frame)
-  // Infer pitch: 1920x1080 (the default size), 60 fps, 1800 frames = 30 s (duration is T.end in films/main/Film.tsx).
-  // The kit and its library are timed at 30 fps: see the note at the top of films/main/Film.tsx.
-  main: { component: Film, duration, fps: 60, width: 1920, height: 1080 },
+  // Infer pitch: 1920x1080, 30 fps, 900 frames = 30 s (duration is T.end in films/main/Film.tsx).
+  main: { component: Film, duration, fps: 30, width: 1920, height: 1080 },
   // the motion library's reels: every piece of a category, named, in catalogue order (frames.mjs library --strip <Name>)
   'library-type': { component: ReelType, duration: reelTypeDuration, fps: 30 },
   'library-turns': { component: ReelTurns, duration: reelTurnsDuration, fps: 30 },
