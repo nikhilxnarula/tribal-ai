@@ -1,14 +1,15 @@
 ---
 name: brew-video
-description: Build the picture side of a narrated short in the channel's realistic style - find real photos on Wikimedia Commons with commercial-use licences, grade them warm and golden, plan shots and Devanagari headline banners, add a locator map with a pin, and render a silent 1080x1920 video with slow zooms, dissolves and banners. Use it for any video visuals, stills, banners, maps, picture credits or re-renders of a video under videos/<slug>, usually as part of orchestrator-leader.
+description: Build the picture side of a narrated short - real photos and footage from Wikimedia Commons (commercial-use licences), mixed with animated scenes drawn in code and animations on top of photos for the story beats no photograph shows, plus Devanagari headline banners and a locator map with a pin, rendered as a silent 1080x1920 video. Use it for any video visuals, stills, animations, banners, maps, picture credits or re-renders of a video under videos/<slug>, usually as part of orchestrator-leader.
 ---
 
 # Pictures for a narrated short
 
-The channel's videos look realistic: photographs of the real place, warm golden light, a slow zoom or pan on
-every picture, cross-dissolves, maroon-and-gold Devanagari headline banners, a map with a pin. This skill
-makes that look from real photographs, since there is no image generator on this laptop. Real photos of the
-actual statue, temples and festival are also more truthful for a heritage channel than generated ones.
+The picture should show what the narrator is saying. Real photographs and footage carry the place, the idols
+and the festival; a line about something no camera saw (a legend, a king, a duel, a journey, how a statue was
+carved) gets an animated scene drawn in code or an animation on top of a real photo. A photos-only cut of the
+Shravanabelagola short looked good but kept showing the same statue while the story moved on, and the user sent
+it back for that. Everything gets the same warm golden grade, dust, dissolves and maroon-gold banners.
 
 All scripts are in `scripts/` and run with the system Python. Each takes the video's work folder
 (`d:\tribal-ai\videos\<slug>\work`). `make_office_video.py` is an old cartoon sample: the user found it too
@@ -29,6 +30,21 @@ pip install pillow numpy scipy imageio-ffmpeg
   One for big display words. Rozha One and Kurale render ई and ि wrongly: avoid them.
 
 ## Flow
+
+### 0. Choose the visual for each line
+
+Read the script and write down, line by line, what the viewer should see. Then pick the cheapest thing that
+shows it:
+
+| The line is about | Use | From Shravanabelagola |
+| --- | --- | --- |
+| the place, an idol, a festival | a real photo or footage | hill, basadis, abhishek crowds |
+| a number or a part of something real | an animation on the photo | a ruler rising to 58 feet; creepers climbing the legs |
+| something done to the real thing | an animation on the photo | rock carved away from the statue; milk and saffron running over it |
+| who is who | a diagram scene | `family`: Rishabhdev and two sons as gold medallions |
+| an event in the legend | a silhouette scene, wide | `chakra`, `penance`, `journey` |
+| an idea | an object scene | `crowndust` for impermanence, `renounce` for giving up the throne |
+| reach, travel, crowds from far away | a map or globe scene | `globe` |
 
 ### 1. Find pictures
 
@@ -108,13 +124,41 @@ Use the district map `<District> in <State> (India).svg` (search "<District> in 
 `--inset` blanks the small India map in the corner. India-wide maps carry disputed-border shading that viewers
 in India object to, so the intro shows only the state.
 
-### 6. Shot plan
+### 6. Animated scenes, overlays and footage
+
+`scripts/scenes.py` holds them; `references/plan-format.md` has the plan syntax.
+
+- **Scenes** (`SC("penance")`): `family`, `chakra`, `crowndust`, `renounce`, `penance`, `chamundaraya`,
+  `twohills`, `journey`, `globe`, `scroll`. `penance`, `journey`, `globe`, `scroll` and `crowndust` suit other
+  Jain stories as they are. For a new beat, add a `scene_<name>(t, dur, p)` function beside them and look at it
+  with `python scripts/scenes.py <name> 0 2 4 --dur 4 --out <scratch folder>` before putting it in a plan.
+- **Overlays on a photo** (`S(key, overlay=(name, {...}))`): `ruler`, `vines`, `carve`, `abhishek`. Coordinates
+  are fractions of the photo, so read them off a gridded view. `abhishek` needs a silhouette of the statue:
+  `python scripts/scenes.py mask <work> <key>`, then look at the preview it writes.
+- **Footage** (`CLIP(name)`): search Commons with `filetype:video <place>`, then
+  `python scripts/prepare_clip.py <work> <name> <raw.webm> --start 13.5 --dur 7`. Cut it longer than its shot, or
+  it freezes (the plan build warns).
+
+What made them look right, each learned from a still that didn't:
+
+- Drawn people close up look like clip-art. Keep figures as backlit silhouettes, small in a wide shot, or tell
+  the beat with an object (a crown, a chakra, a banner).
+- An effect on a statue must be clipped to the statue and shaded by the photo's own light. Without the mask,
+  poured milk looked like translucent boxes over the face.
+- Liquid whose speed changes sharply from column to column looks like icicles. Keep the front gentle.
+- Start effects on the spoken word: get word times with faster-whisper (`word_timestamps=True`) and use them for
+  overlay `starts` and for labels that pop on (दूध, दही, केसर, चंदन).
+- A still from the middle of a shot hides most problems in an animation. Check three or more times per shot
+  with `--stills 61.6,63.0,64.6`.
+- Scenes cost 0.5 to 2 s a frame on this laptop. Render with `--workers 2`.
+
+### 7. Shot plan
 
 Copy `examples/shravanabelagola_plan.py` to `<work>/plan.py`, replace SEQ, and run `python <work>/plan.py`.
 `references/plan-format.md` explains every parameter. The build checks that each picture exists and each
 banner stays inside the Shorts safe area, and prints shot lengths. Fix every WARN.
 
-### 7. Stills, until they all read well
+### 8. Stills, until they all read well
 
 ```
 python scripts/render_video.py --plan <work>/plan.json --stills mid      # one still per shot + labelled sheet
@@ -125,7 +169,7 @@ Read `<work>/frames/stills/sheet.jpg`; each still is labelled with its time, sho
 A zoom or pan moves the window, so a shot that looks fine in the middle can end on the wrong spot: check
 `edges` for moving shots. Fix and repeat; Shravanabelagola took four rounds.
 
-### 8. Render
+### 9. Render
 
 ```
 python scripts/render_video.py --plan <work>/plan.json                  # -> <work>/video.mp4, about 8 min for 150 s
@@ -137,7 +181,7 @@ The video is cut into 6 segments (`--chunks`), rendered by 3 workers (about 0.6 
 refuses a partial re-render with a different cut: changing the worker count once changed the cut and
 spliced old frames into the new video. If the plan's length changed, render everything.
 
-### 9. Credits
+### 10. Credits
 
 `python scripts/credits.py <work>` writes `<work>/credits.md` and prints the short credit line for the
 description, grouped by licence.
@@ -182,7 +226,8 @@ These came from fixing the Shravanabelagola stills; each one cost a re-render to
 Keep this section up to date with what the user likes.
 
 - Frame: 9:16 vertical, 1080x1920, 30 fps.
-- Realistic, like the channel's other videos: real photographs, never drawn or cartoon frames. Without the user's images, use photos of the real place from Wikimedia Commons with a licence that allows commercial use (CC0, public domain, CC BY, CC BY-SA), and list their credits in `info.md`.
+- Mix real pictures with visuals drawn in code (user, 2026-12-16): photos and footage for the place, animated scenes and overlays for what the story says and no photo shows. Don't hold a story on repeated shots of the same statue or temple.
+- Real pictures come from the user, or from Wikimedia Commons with a licence that allows commercial use (CC0, public domain, CC BY, CC BY-SA), with credits in `info.md`. Drawn frames match the warm, realistic grade; flat cartoon frames are still out.
 - Pictures: photoreal, cinematic, golden-hour stills, warm saturated oranges and golds. Glowing white-marble Tirthankar idols, temple exteriors and aerial views, crowds in period dress, old manuscripts for "history says" beats. Use the user's reference images first.
 - Pacing: one image every 4 to 6 s, each with a slow zoom or pan, joined with cross-dissolves.
 - Banners: Devanagari headline text in gold or cream on a deep maroon plate with an ornate gold border, or dark-maroon text on a parchment scroll. Use them for the place name, key numbers and dates ("1491 ईस्वी", "84 फीट") and the turning point.
