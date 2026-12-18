@@ -3,7 +3,8 @@
 A video's `work/plan.py` holds the creative decisions: which picture each narration line shows, how the
 camera moves on it, and which headline banners appear. `planlib.build()` turns it into `plan.json` using
 `timings.json`, and `render_video.py` renders that. A complete, approved example:
-`../examples/shravanabelagola_plan.py` (22 lines, 45 shots, 45 banners, 148 s).
+`../examples/shravanabelagola_mixed_plan.py` (22 lines, 42 shots: photos, footage, drawn scenes and overlays, 148 s).
+`../examples/shravanabelagola_plan.py` is the earlier photos-only cut of the same script.
 
 ```python
 import sys
@@ -47,6 +48,30 @@ The build prints the shortest and longest shot.
 - `linear=False` eases the motion in and out instead.
 
 Read the centres off a gridded contact sheet (`contact.py --grid`): the red lines are the centre, others every 10%.
+
+## SC(scene, frac=1.0, fade=0.5, dust=0.4, glow=None, glow_amt=0.35, **params)
+
+An animated scene from `scripts/scenes.py` (`scene_<scene>`). Extra keyword arguments go to the scene:
+`SC("penance", fig_h=380, vines_from=0.05, vines_to=0.9)`, `SC("scroll", photo="images/graded/0134.jpg")`,
+`SC("crowndust", dissolve_at=0.3)`. Scenes time themselves to the shot's length, so `frac` sets their speed.
+
+## CLIP(name, frac=1.0, start=0.0, speed=1.0, fade=0.5, dust=0.3, glow=None, glow_amt=0.3)
+
+Footage prepared by `scripts/prepare_clip.py` into `clips/<name>/`. `start` is seconds into the prepared clip.
+The build warns when the clip is shorter than the shot.
+
+## Overlays: S(..., overlay=(name, {params}))
+
+An animation drawn on the photo, in the photo's own coordinates (fractions), so it follows the zoom or pan.
+
+- `ruler`: `{"x": 0.13, "base": 0.785, "top": 0.115, "feet": 58, "start": 0.15, "grow": 1.5}` - ruler at `x`, from
+  the statue's `base` to the `top` of its head.
+- `vines`: `{"legs": [[0.24, 0.17], [0.72, 0.18]], "y0": 0.74, "y1": 0.02, "turns": 2.0, "start": 0.15, "grow": 3.3}` -
+  `legs` are (centre x, half-width); creepers climb from `y0` to `y1`.
+- `carve`: `{"from": 0.13, "to": 0.58}` - a rock covers the photo below a line that sinks from y `from` to y `to`.
+- `abhishek`: `{"mask": "images/masks/0352.png", "head": [0.484, 0.255], "half": 0.128, "chin": 0.617,
+  "starts": [0.82, 1.28, 1.96, 2.70]}` - `head` is the top of the head, `starts` are seconds into the shot for
+  milk, curd, saffron and sandal.
 
 ## MAP(frac=1.15, a=(0.55, 0.5, 1.0), b=None, pin=None, pin_t=1.3, zoom_dur=2.2)
 

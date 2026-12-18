@@ -157,7 +157,7 @@ The channel is Jain Dharohar, a Hindi Jain-heritage channel. `channel.md` beside
 
 - Format: YouTube Shorts, 9:16, 70 to 140 s (sweet spot 110 to 140 s). A narrated history short unless the user asks for a bhajan.
 - When the user gives a script, narrate it word for word; check the narration against it with Whisper.
-- Reference video the user approved: `videos/shravanabelagola-bahubali/` (2026-12-08): its look, pacing, banners and mix.
+- Reference video: `videos/shravanabelagola-bahubali/` for look, pacing, banners and mix. Its first cut (2026-12-08) was photos only; on 2026-12-16 the user asked for real photos mixed with visuals drawn in code, because the photos kept repeating and never showed the story. Plan a visual for what each line says (brew-video, step 0).
 - Script: shuddh Hindi in Devanagari, about 145 words a minute (about 270 words for 2 minutes). Follow the pattern in `channel.md`: hook question, place, story with numbers and dates, "लेकिन ... अभी बाकी है" turn, payoff, comment CTA.
 - Hook: tie the subject to something famous (a landmark, a festival, Mahabharat, Kashi) and reveal its lesser-known Jain story. Time festival videos to the festival.
 - Hedge every legend or uncertain date: "जैन परंपरा के अनुसार", "मान्यता है", "कहा जाता है". Never state a legend as fact.

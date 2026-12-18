@@ -1,6 +1,9 @@
 """Render the silent 9:16 video from a plan.json (written by a video's plan.py with planlib).
 
-Photos get a slow zoom or pan and cross-dissolve into each other; the map shot drops a pin on the place;
+Photos get a slow zoom or pan and cross-dissolve into each other, optionally with an animated overlay drawn on
+the photo (scenes.py: a measuring ruler, creepers growing, the rock being carved away, kalash pots pouring);
+scene shots are animated illustrations drawn in code (scenes.py); clip shots play real video footage prepared
+by prepare_clip.py; the map shot drops a pin on the place;
 maroon/parchment banners pop in with a gold shine; dust motes, vignette, light leaks and warm flashes on the turns.
 Image paths in the plan are relative to the plan's folder (the video's work folder); segments, stills and the
 default output go there too.
@@ -24,6 +27,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import gfx  # noqa: E402  (first: registers the FriBiDi DLL before PIL loads its font module)
+import scenes  # noqa: E402
 
 import imageio_ffmpeg  # noqa: E402
 import numpy as np  # noqa: E402
@@ -51,6 +55,7 @@ def load_plan(path):
 def init(plan_path):
     global PLAN, VIG, DUST, ROOT
     ROOT = Path(plan_path).resolve().parent
+    scenes.WORK = ROOT
     PLAN = load_plan(plan_path)
     VIG = gfx.vignette(0.40)[..., None]
     DUST = gfx.Dust(n=36)
@@ -81,13 +86,34 @@ def lerp(a, b, u):
     return a + (b - a) * u
 
 
-def photo_frame(s, u):
+def photo_frame(s, u, t_local=0.0, dur=1.0):
     im = img(s["src"])
     a, b = s["a"], s["b"]
     ue = u if s.get("linear", True) else gfx.smooth(u)
     z = a[2] * (b[2] / a[2]) ** ue
     x0, y0, w, h = kb_window(im.width, im.height, lerp(a[0], b[0], ue), lerp(a[1], b[1], ue), z)
-    return np.asarray(im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)), np.float32)
+    frame = np.asarray(im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)), np.float32)
+    if s.get("overlay"):  # animation drawn on the photo, in the photo's own coordinates
+        iw, ih = im.size
+
+        def to_screen(fx, fy):
+            return ((fx * iw - x0) * W / w, (fy * ih - y0) * H / h)
+        frame = scenes.overlay(s["overlay"], frame, t_local, dur, s.get("op", {}), to_screen)
+    return frame
+
+
+CLIP_CACHE = {}
+
+
+def clip_frame(s, t_local):
+    """A frame of real footage, pre-cut to 9:16 and graded by prepare_clip.py into <src>/0000.jpg ..."""
+    folder = ROOT / s["src"]
+    if folder not in CLIP_CACHE:
+        CLIP_CACHE[folder] = sorted(folder.glob("*.jpg"))
+    files = CLIP_CACHE[folder]
+    i = int(s.get("start", 0) * FPS + t_local * FPS * s.get("speed", 1.0))
+    f = files[max(0, min(len(files) - 1, i))]
+    return np.asarray(Image.open(f).convert("RGB"), np.float32)
 
 
 def map_frame(s, t_local, dur):
@@ -129,7 +155,11 @@ def shot_frame(s, t):
     u = min(max((t - s["t0"]) / dur, 0.0), 1.0)
     if s["type"] == "map":
         return map_frame(s, t - s["t0"], dur)
-    return photo_frame(s, u)
+    if s["type"] == "scene":
+        return scenes.render(s["scene"], t - s["t0"], dur, s.get("p", {}))
+    if s["type"] == "clip":
+        return clip_frame(s, t - s["t0"])
+    return photo_frame(s, u, t - s["t0"], dur)
 
 
 def active_shots(t):
@@ -285,7 +315,8 @@ def stills(plan_path, spec, outdir):
             b = shots[i + 1]["t0"] - 0.05 if i + 1 < len(shots) else sh["t1"] - 0.05
             b = max(a, b)
             pts = [(a + b) / 2] if spec == "mid" else [a, b]
-            times += [(t, f"{i:02d} {Path(sh['src']).stem} {sh.get('line', '')}") for t in pts]
+            name = sh.get("scene") or Path(sh["src"]).stem
+            times += [(t, f"{i:02d} {name} {sh.get('line', '')}") for t in pts]
     else:
         times = [(float(x), "") for x in spec.split(",")]
     files = []

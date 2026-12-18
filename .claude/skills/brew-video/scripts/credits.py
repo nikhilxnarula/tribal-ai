@@ -29,9 +29,19 @@ def main():
     work = Path(sys.argv[1])
     plan = json.loads((work / "plan.json").read_text(encoding="utf-8"))
     credits = json.loads((work / "images" / "credits.json").read_text(encoding="utf-8"))
-    used = []
+    used, clips = [], []
     for s in plan["shots"]:
-        key = Path(s["src"]).stem
+        kind = s.get("type", "photo")
+        if kind == "clip":
+            src = work / s["src"] / "source.json"
+            key = json.loads(src.read_text(encoding="utf-8"))["key"] if src.exists() else Path(s["src"]).name
+            if key not in clips:
+                clips.append(key)
+            continue
+        path = s.get("p", {}).get("photo") if kind == "scene" else s["src"]
+        if not path:
+            continue  # drawn in code, nothing to credit
+        key = Path(path).stem
         if key not in used:
             used.append(key)
     rows, missing = [], []
@@ -42,14 +52,29 @@ def main():
             continue
         title = c["title"][5:] if c["title"].startswith("File:") else c["title"]
         rows.append((key, title, clean(c["artist"]), c["license"], c["page"]))
+    footage = []
+    clip_file = work / "clips" / "credits.json"
+    clip_credits = json.loads(clip_file.read_text(encoding="utf-8")) if clip_file.exists() else {}
+    for key in clips:
+        c = clip_credits.get(key)
+        if not c:
+            missing.append(key)
+            continue
+        footage.append((c["title"][5:] if c["title"].startswith("File:") else c["title"], clean(c["artist"]), c["license"], c["page"]))
     md = ["# Picture credits (Wikimedia Commons)", ""]
     md += [f"- {t} by {a}, {lic}: {p}" for _, t, a, lic, p in rows]
+    md += [f"- Video: {t} by {a}, {lic}: {p}" for t, a, lic, p in footage]
     by_lic = {}
     for _, _, a, lic, _ in rows:
         by_lic.setdefault(lic, [])
         if a not in by_lic[lic]:
             by_lic[lic].append(a)
     line = "Photos: Wikimedia Commons, " + "; ".join(f"{', '.join(a)} ({lic})" for lic, a in by_lic.items()) + "."
+    if footage:
+        who = {}
+        for _, a, lic, _ in footage:
+            who.setdefault(f"{a} ({lic})", None)
+        line += " Video footage: Wikimedia Commons, " + "; ".join(who) + "."
     md += ["", "## Short credit line for the description", "", line, ""]
     (work / "credits.md").write_text("\n".join(md), encoding="utf-8")
     print(line)

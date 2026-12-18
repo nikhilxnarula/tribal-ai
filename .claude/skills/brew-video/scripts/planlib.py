@@ -26,14 +26,34 @@ SAFE_TOP, SAFE_BOTTOM = 160, 1500  # Shorts puts search/camera above, title/chan
 SIDE_BUTTONS_FROM_Y, SIDE_BUTTONS_X = 950, 980  # like/comment/share column on the right
 
 
-def S(key, frac=1.0, a=(0.5, 0.5, 1.0), b=(0.5, 0.5, 1.12), fade=0.5, dust=0.5, glow=None, glow_amt=0.35, **kw):
+def S(key, frac=1.0, a=(0.5, 0.5, 1.0), b=(0.5, 0.5, 1.12), fade=0.5, dust=0.5, glow=None, glow_amt=0.35,
+      overlay=None, **kw):
     """A photo shot on images/graded/<key>.jpg. a and b are [centre x, centre y, zoom] at start and end:
-    centres as fractions of the image, zoom 1 = the largest 9:16 window that fits the image."""
+    centres as fractions of the image, zoom 1 = the largest 9:16 window that fits the image.
+    overlay=(name, {params}): an animation from scenes.py drawn on the photo in its own coordinates."""
     d = {"type": "photo", "src": f"images/graded/{key}.jpg", "frac": frac, "a": list(a), "b": list(b),
          "fade": fade, "dust": dust}
+    if overlay:
+        d["overlay"], d["op"] = overlay[0], overlay[1]
     if glow:
         d["glow"], d["glow_amt"] = glow, glow_amt
     d.update(kw)
+    return d
+
+
+def SC(scene, frac=1.0, fade=0.5, dust=0.4, glow=None, glow_amt=0.35, **p):
+    """An animated scene drawn in code (scenes.py scene_<scene>); extra keyword arguments go to the scene."""
+    d = {"type": "scene", "scene": scene, "frac": frac, "fade": fade, "dust": dust, "p": p}
+    if glow:
+        d["glow"], d["glow_amt"] = glow, glow_amt
+    return d
+
+
+def CLIP(key, frac=1.0, start=0.0, speed=1.0, fade=0.5, dust=0.3, glow=None, glow_amt=0.3):
+    """Real video footage prepared by prepare_clip.py into clips/<key>/; start: seconds into the prepared clip."""
+    d = {"type": "clip", "src": f"clips/{key}", "frac": frac, "start": start, "speed": speed, "fade": fade, "dust": dust}
+    if glow:
+        d["glow"], d["glow_amt"] = glow, glow_amt
     return d
 
 
@@ -79,11 +99,18 @@ def check(plan, work):
     warn = []
     shots = plan["shots"]
     for i, s in enumerate(shots):
-        if not (work / s["src"]).exists():
+        if s["type"] == "clip" and not any((work / s["src"]).glob("*.jpg")):
+            warn.append(f"missing clip frames {s['src']} (run prepare_clip.py)")
+        elif s["type"] == "clip":
+            have = len(list((work / s["src"]).glob("*.jpg"))) / 30
+            need = s.get("start", 0) + (s["t1"] - s["t0"]) * s.get("speed", 1.0)
+            if need > have + 0.05:
+                warn.append(f"clip {s['src']} has {have:.1f}s of frames, the shot needs {need:.1f}s: it will freeze")
+        elif s["type"] in ("photo", "map") and not (work / s["src"]).exists():
             warn.append(f"missing image {s['src']}")
         on_screen = (shots[i + 1]["t0"] if i + 1 < len(shots) else s["t1"]) - s["t0"]
         if on_screen < 2.0:
-            warn.append(f"short shot {Path(s['src']).stem} ({on_screen:.1f}s on screen) at {s['t0']:.1f}s")
+            warn.append(f"short shot {s.get('scene') or Path(s['src']).stem} ({on_screen:.1f}s on screen) at {s['t0']:.1f}s")
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     for bn in plan["banners"]:
         w = _banner_extent(bn)
